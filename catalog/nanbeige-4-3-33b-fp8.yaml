@@ -1,0 +1,19 @@
+# Nanbeige4.3-33B FP8 — dense coding model (Terminal-Bench 4.0: 29.8%)
+name: nanbeige-4-3-33b-fp8
+hf_id: Nanbeige/Nanbeige4.3-33B-FP8
+engine: vllm
+image: nvcr.io/nvidia/vllm:26.06-py3   # official docs support vLLM; TODO verify tag
+entrypoint: serve-prefix
+shm_size: 16g
+est_size_gb: 33
+health_timeout_secs: 900
+engine_args:
+  max-model-len: 131072         # TODO confirm from model card
+  gpu-memory-utilization: 0.85
+  enable-prefix-caching: true
+  enable-auto-tool-choice: true
+  tool-call-parser: qwen3_coder # per vendor deployment docs
+  max-num-seqs: 8
+notes: >
+  P1 dense coding probe. INT4 variant tracked in nanbeige-4-3-33b-int4.
+  Dense => slower than MoE peers but strong coding quality per Nov reviews.

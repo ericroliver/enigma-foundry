@@ -1,0 +1,24 @@
+# Inkling 2 Mini — Thinking Machines (2026-11-20), Apache 2.0
+name: inkling-2-mini-nvfp4-dspark
+hf_id: thinkingmachines/Inkling-2-Mini
+engine: vllm
+image: vllm/vllm-openai:inkling-2-mini
+entrypoint: bare                # official vLLM image; image entrypoint IS the server
+shm_size: 16g
+est_size_gb: 20
+health_timeout_secs: 900
+engine_args:
+  max-model-len: 131072         # conservative start per research; native 1M
+  gpu-memory-utilization: 0.80
+  enable-prefix-caching: true
+  enable-auto-tool-choice: true
+  tool-call-parser: inkling
+  reasoning-parser: inkling
+  speculative-config: '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'
+  max-num-seqs: 16              # tiny checkpoint -> huge KV headroom (resource report 2026-12-03)
+notes: >
+  Looped-transformer MoE, 26.4B total / 3.5B active (middle 12 layers x3).
+  P0 candidate #1 of the 2026-12 next-cycle plan. Parser/spec args per the
+  official vLLM integration (2026-11-20 blog); VERIFY at first swap — the
+  health gate will surface parser/template breakage in stage 3.
+  Concurrency win expected; quality regression possible (AgentDojo evals).

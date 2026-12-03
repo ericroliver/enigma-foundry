@@ -1,0 +1,18 @@
+# NVIDIA Nemotron 3.5 Super VL — 120B total / 12B active, NVFP4 (2026-10)
+name: nemotron-3-5-super-vl-nvfp4
+hf_id: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4
+engine: vllm
+image: nvcr.io/nvidia/vllm:26.06-py3   # TODO verify required image at pull time
+entrypoint: serve-prefix
+shm_size: 16g
+est_size_gb: 75
+health_timeout_secs: 900
+engine_args:
+  max-model-len: 131072         # TODO confirm native context from model card
+  gpu-memory-utilization: 0.85
+  enable-prefix-caching: true
+  max-num-seqs: 8
+notes: >
+  P1 intelligence candidate: architect/reviewer agents; multimodal
+  (screenshots, UI defects, docs). Tool-call/reasoning parser args TBD from
+  model card before first swap. ~40+ GiB left for KV after weights.

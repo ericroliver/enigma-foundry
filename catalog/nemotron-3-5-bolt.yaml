@@ -1,0 +1,20 @@
+# NVIDIA Nemotron 3.5 Bolt — 74B total / 9B active hybrid Mamba-transformer MoE (2026-10-15)
+name: nemotron-3-5-bolt
+hf_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB
+engine: vllm
+image: nvcr.io/nvidia/vllm:26.06-py3   # TODO verify required image at pull time
+entrypoint: serve-prefix
+shm_size: 16g
+est_size_gb: 24
+health_timeout_secs: 900
+engine_args:
+  max-model-len: 131072         # TODO confirm; hybrid Mamba may need extra engine args
+  gpu-memory-utilization: 0.85
+  enable-prefix-caching: true
+  max-num-seqs: 8
+notes: >
+  P1 agentic-workload candidate: dispatcher/DevOps/API-test agents.
+  Official 24G IQ2 build cataloged first; ~50G community 4-bit checkpoint is
+  a quality-up alternative if IQ2 disappoints (add second entry then).
+  Hybrid Mamba arch: expect engine-specific args — verify from model card
+  before first swap.

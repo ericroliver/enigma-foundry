@@ -1,0 +1,15 @@
+# Smoke test: proves the bench pipe end-to-end (no real eval value).
+id: smoke-chat
+type: scripted-chat
+concurrency: 1
+tasks:
+  - id: arithmetic
+    messages: [{role: user, content: "What is 6*7? Reply with just the number."}]
+    max_tokens: 16
+    temperature: 0.0
+    expect_contains: ["42"]
+  - id: tool-shaped-answer
+    messages: [{role: user, content: "Name the HTTP method used to fetch a resource. One word."}]
+    max_tokens: 16
+    temperature: 0.0
+    expect_contains: ["GET"]

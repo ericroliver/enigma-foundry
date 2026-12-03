@@ -1,0 +1,19 @@
+# Concurrency probe: 8 identical short tasks at 4-way concurrency.
+# Purpose: sanity-check parallel serving + measure aggregate tasks/hour.
+# NOT a quality eval — expectations are trivial on purpose.
+id: concurrency-smoke
+type: scripted-chat
+concurrency: 4
+tasks:
+  - id: count-a
+    messages: [{role: user, content: "Reply with the single word: alpha"}]
+    max_tokens: 8
+    temperature: 0.0
+    repeat: 4
+    expect_contains: ["alpha"]
+  - id: count-b
+    messages: [{role: user, content: "Reply with the single word: bravo"}]
+    max_tokens: 8
+    temperature: 0.0
+    repeat: 4
+    expect_contains: ["bravo"]

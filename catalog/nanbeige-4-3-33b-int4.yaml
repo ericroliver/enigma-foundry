@@ -1,0 +1,19 @@
+# Nanbeige4.3-33B INT4 — dense coding model, compact quantization
+name: nanbeige-4-3-33b-int4
+hf_id: Nanbeige/Nanbeige4.3-33B-INT4
+engine: vllm
+image: nvcr.io/nvidia/vllm:26.06-py3   # TODO verify tag
+entrypoint: serve-prefix
+shm_size: 16g
+est_size_gb: 22
+health_timeout_secs: 900
+engine_args:
+  max-model-len: 131072         # TODO confirm
+  gpu-memory-utilization: 0.85
+  enable-prefix-caching: true
+  enable-auto-tool-choice: true
+  tool-call-parser: qwen3_coder
+  max-num-seqs: 8
+notes: >
+  P2 follow-up to the FP8 entry: evaluate only if FP8 shows quality worth
+  keeping but memory/concurrency is the binding constraint.
