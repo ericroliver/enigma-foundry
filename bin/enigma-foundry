@@ -72,6 +72,21 @@ def ts_id():
     return datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
+def iso_delta_secs(a, b):
+    """Seconds between two ISO timestamps; None if either is missing/unparseable."""
+    try:
+        return round((datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds(), 1)
+    except (TypeError, ValueError):
+        return None
+
+
+def fmt_duration(secs):
+    """Human-readable duration for status output."""
+    if secs is None:
+        return "?"
+    return f"{int(secs)}s ({secs / 60:.1f}m)"
+
+
 def run(cmd):
     """Run cmd (list form), capture output, return CompletedProcess. Never raises."""
     try:
@@ -771,8 +786,9 @@ def cmd_swap_worker(swap_id):
     def finish(verdict):
         journal["verdict"] = verdict
         journal["finished_at"] = now_iso()
+        journal["duration_secs"] = iso_delta_secs(journal.get("started_at"), journal["finished_at"])
         journal_write("swap", swap_id, journal)
-        log(f"swap {swap_id} finished: verdict={verdict}")
+        log(f"swap {swap_id} finished: verdict={verdict} duration={fmt_duration(journal['duration_secs'])}")
 
     log(f"worker started: target={target} allow_download={allow_download} prev={prev_name}")
     try:
@@ -926,8 +942,9 @@ def cmd_download_worker(dl_id):
         ok = ok and weights_cached(entry)
         journal["verdict"] = "success" if ok else "failed"
         journal["finished_at"] = now_iso()
+        journal["duration_secs"] = iso_delta_secs(journal.get("started_at"), journal["finished_at"])
         journal_write("download", dl_id, journal)
-        log(f"download {dl_id} verdict={journal['verdict']}")
+        log(f"download {dl_id} verdict={journal['verdict']} duration={fmt_duration(journal['duration_secs'])}")
         return 0 if ok else 1
     finally:
         try:
@@ -1050,8 +1067,13 @@ def cmd_status(args):
     if swaps:
         try:
             last = json.load(open(swaps[-1]))
+            dur = last.get("duration_secs")
+            if dur is None:  # older journals: derive from timestamps
+                dur = iso_delta_secs(last.get("started_at") or last.get("requested_at"),
+                                     last.get("finished_at"))
             print(f"last swap:    {last.get('swap_id')} target={last.get('target')} "
-                  f"verdict={last.get('verdict') or 'incomplete'} finished={last.get('finished_at')}")
+                  f"verdict={last.get('verdict') or 'incomplete'} finished={last.get('finished_at')} "
+                  f"duration={fmt_duration(dur)}")
         except json.JSONDecodeError:
             pass
     return 0
