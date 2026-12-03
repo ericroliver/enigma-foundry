@@ -69,13 +69,18 @@ def run_scripted_chat(endpoint, task):
     resp = http_json(f"{endpoint}/v1/chat/completions", {
         "model": ALIAS,
         "messages": task["messages"],
-        "max_tokens": task.get("max_tokens", 256),
+        "max_tokens": task.get("max_tokens", 1024),
         "temperature": task.get("temperature", 0.0),
     }, timeout=task.get("timeout_secs", 120))
     dur = time.monotonic() - t0
-    content = resp["choices"][0]["message"].get("content") or ""
+    msg = resp["choices"][0]["message"]
+    content = msg.get("content") or ""
+    reasoning = msg.get("reasoning") or ""  # reasoning models: answer may lag
     usage = resp.get("usage", {})
     failures = []
+    if not content and task.get("require_content", True):
+        failures.append("empty content (reasoning consumed the budget?) "
+                        f"finish_reason={resp['choices'][0].get('finish_reason')}")
     for needle in task.get("expect_contains", []):
         if needle not in content:
             failures.append(f"missing: {needle!r}")
@@ -87,7 +92,7 @@ def run_scripted_chat(endpoint, task):
             failures.append(f"regex miss: {pat!r}")
     return {"task": task["id"], "ok": not failures, "failures": failures,
             "duration_s": round(dur, 3), "usage": usage,
-            "content_chars": len(content)}
+            "content_chars": len(content), "reasoning_chars": len(reasoning)}
 
 
 def run_repo_task(task):
