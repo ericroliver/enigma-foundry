@@ -7,6 +7,13 @@ entrypoint: bare                # official vLLM image; image entrypoint IS the s
 shm_size: 16g
 est_size_gb: 20
 health_timeout_secs: 900
+# Inkling is a reasoning model: with the default 16-token probe budget it burns
+# everything on thinking (enable_thinking:false is NOT honored by its template)
+# and returns content=null -> stage-3 probe fails -> auto-rollback. Give the
+# probe enough budget to finish reasoning first (verified live 2026-12-03).
+probe:
+  max_tokens: 512
+  timeout_secs: 120
 engine_args:
   max-model-len: 131072         # conservative start per research; native 1M
   gpu-memory-utilization: 0.80
